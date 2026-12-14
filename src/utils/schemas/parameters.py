@@ -62,6 +62,18 @@ sfgwas_advanced_parameters_properties = {
     "mpc_frac_bits": {"type": "integer", "minimum": 1, "maximum": 1000},
 }
 
+# SF-GWAS-TRACTOR takes the SF-GWAS parameters plus these
+sfgwas_tractor_shared_parameters_properties = {
+    "tractor_count_threshold": {"type": "integer", "minimum": 0, "maximum": 1_000_000_000},
+    "tractor_det_tol": {"type": "number", "minimum": 0.0},
+    # two different names of letters, digits or underscores, e.g. AMR,EUR, optionally space-padded
+    "tractor_ancestry_labels": {
+        "type": "string",
+        "pattern": "^\\s*[A-Za-z0-9_]+\\s*,\\s*[A-Za-z0-9_]+\\s*$",
+        "not": {"pattern": "^\\s*([A-Za-z0-9_]+)\\s*,\\s*\\1\\s*$"},  # the same name twice
+    },
+}
+
 sfgwas_lmm_shared_parameters_properties = {
     "num_snps": {"type": "integer", "minimum": 1, "maximum": 1_000_000_000},
     "num_covs": {"type": "integer", "minimum": 1, "maximum": 1000},
@@ -170,6 +182,7 @@ parameters_schema = {
         **pca_advanced_parameters_properties,
         **sfgwas_shared_parameters_properties,
         **sfgwas_advanced_parameters_properties,
+        **sfgwas_tractor_shared_parameters_properties,
         **sfgwas_lmm_shared_parameters_properties,
         **sfgwas_lmm_advanced_parameters_properties,
         # **sfrelate_shared_parameters_properties,

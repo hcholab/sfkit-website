@@ -411,6 +411,42 @@ SFGWAS_ADVANCED_PARAMETERS = {
     ],
 }
 
+# SF-GWAS-TRACTOR runs SF-GWAS with Tractor's local-ancestry-aware association test for two-way
+# admixed cohorts in place of the standard one, so it takes the SF-GWAS parameters plus Tractor's
+SFGWAS_TRACTOR_SHARED_PARAMETERS = deepcopy(SFGWAS_SHARED_PARAMETERS) | {
+    "tractor_count_threshold": {
+        "name": "Ancestry-Specific Count Threshold",
+        "description": "A SNP is tested only if each of its six ancestry-specific counts (the haplotypes of each ancestry, and the alternate and reference alleles on each ancestry's haplotypes) is at least this value. 0 disables this filter.",
+        "value": 20,
+    },
+    "tractor_det_tol": {
+        "name": "Determinant Tolerance",
+        "description": "A SNP is reported as invalid unless the determinant of its 3x3 covariate-adjusted Gram matrix of (local ancestry count, ancestry 0 dosage, ancestry 1 dosage), in raw units, is above this value. Same meaning as det_tol in the Tractor reference implementation.",
+        "value": 1e-6,
+    },
+    "tractor_ancestry_labels": {
+        "name": "Ancestry Labels",
+        "description": "Two different comma-separated names for the two ancestries, made of letters, digits or underscores, e.g. AMR,EUR. The first names ancestry 0 (Tractor's anc0 files) and the second ancestry 1 (anc1). They only name the result columns.",
+        "value": "AMR,EUR",
+        "type": "text",
+    },
+    "index": [  # index is used to order the parameters in the UI
+        *SFGWAS_SHARED_PARAMETERS["index"],
+        "tractor_count_threshold",
+        "tractor_det_tol",
+        "tractor_ancestry_labels",
+    ],
+}
+
+SFGWAS_TRACTOR_ADVANCED_PARAMETERS = deepcopy(SFGWAS_ADVANCED_PARAMETERS) | {
+    # Tractor was validated with 60 data bits and 30 fractional bits (SF-GWAS uses 90 and 30)
+    "mpc_data_bits": {
+        "name": "MPC Data Bits",
+        "description": "Total number of bits used to represent data values",
+        "value": 60,
+    },
+}
+
 SFGWAS_LMM_SHARED_PARAMETERS = {
     "num_snps": {
         "name": "Number of Single Nucleotide Polymorphisms",
@@ -637,6 +673,7 @@ SHARED_PARAMETERS = {
     "Secure-DTI": SECURE_DTI_SHARED_PARAMETERS,
     "SF-GWAS": SFGWAS_SHARED_PARAMETERS,
     "SF-GWAS-LMM": SFGWAS_LMM_SHARED_PARAMETERS,
+    "SF-GWAS-TRACTOR": SFGWAS_TRACTOR_SHARED_PARAMETERS,
     "SF-RELATE": SFRELATE_SHARED_PARAMETERS,
     "SF-SKAT": SFSKAT_SHARED_PARAMETERS,
 }
@@ -647,6 +684,7 @@ ADVANCED_PARAMETERS = {
     "Secure-DTI": SECURE_DTI_ADVANCED_PARAMETERS,
     "SF-GWAS": SFGWAS_ADVANCED_PARAMETERS,
     "SF-GWAS-LMM": SFGWAS_LMM_ADVANCED_PARAMETERS,
+    "SF-GWAS-TRACTOR": SFGWAS_TRACTOR_ADVANCED_PARAMETERS,
     "SF-RELATE": SFRELATE_ADVANCED_PARAMETERS,
     "SF-SKAT": SFSKAT_ADVANCED_PARAMETERS,
 }
@@ -799,6 +837,9 @@ def default_user_parameters(study_type: str, demo: bool = False) -> dict:
             parameters["NUM_INDS"]["value"] = "2504"
         elif study_type == "SF-GWAS":
             parameters["NUM_INDS"]["value"] = "2000"
+        elif study_type == "SF-GWAS-TRACTOR":
+            # each data party of the synthetic Tractor demo fixture
+            parameters["NUM_INDS"]["value"] = "20"
     return parameters
 
 

@@ -174,7 +174,8 @@ async def download_results_file(user_id) -> Response:
     result_file = download_blob_to_bytes(constants.RESULTS_BUCKET, os.path.join(shared, result_name))
 
     plot_file, plot_name = None, ""
-    if "GWAS" in doc_ref_dict["study_type"]:
+    # SF-GWAS-TRACTOR sends only its results table, with no plot
+    if "GWAS" in doc_ref_dict["study_type"] and doc_ref_dict["study_type"] != "SF-GWAS-TRACTOR":
         plot_name = "manhattan.png"
     elif "PCA" in doc_ref_dict["study_type"]:
         plot_name = "pca_plot.png"
